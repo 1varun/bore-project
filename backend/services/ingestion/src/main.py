@@ -10,6 +10,8 @@ from asyncua import Client
 import asyncpg
 from datetime import datetime, timezone
 
+import utils.transport
+import utils.session
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("data_ingestion")
 

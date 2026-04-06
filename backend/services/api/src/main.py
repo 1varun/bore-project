@@ -10,6 +10,8 @@ from pydantic import BaseModel
 import asyncpg
 import paho.mqtt.client as paho_mqtt
 
+import utils.transport
+import utils.session
 # Configuration
 PORT = int(os.getenv("PORT", 3000))
 MQTT_BROKER_URL = os.getenv("MQTT_BROKER_URL", "mqtt://localhost:1883")
