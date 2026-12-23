@@ -12,7 +12,6 @@ __pycache__/
 .venv/
 env/
 venv/
-.env
 
 # Javascript / Node
 node_modules/
@@ -26,8 +25,8 @@ dist/
 
 # OS & Workspace
 .DS_Store
-.vscode/
 .idea/
 .gemini/
 *.tmp
 *.bak
+config.bat
