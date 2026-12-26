@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 5173",
-    "build": "vite build",
-    "build:hydraulics-css": "npx tailwindcss@3.4.17 -c tailwind.hydraulics.config.cjs -i src/hydraulics/hydraulics.tailwind.css -o src/hydraulics/hydraulics.css --minify",
+    "dev": "node init && vite --host 0.0.0.0 --port 5173",
+    "build": "node init && vite build",
+    "build:hydraulics-css": "node init && npx tailwindcss@3.4.17 -c tailwind.hydraulics.config.cjs -i src/hydraulics/hydraulics.tailwind.css -o src/hydraulics/hydraulics.css --minify",
     "test": "node --test",
     "preview": "vite preview --host 0.0.0.0 --port 5173"
   },

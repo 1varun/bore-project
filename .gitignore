@@ -11,8 +11,6 @@ __pycache__/
 .venv/
 env/
 venv/
-.env
-.env.*
 !.env.example
 /backups/
 
@@ -28,7 +26,6 @@ dist/
 
 # OS & Workspace
 .DS_Store
-.vscode/
 .idea/
 .gemini/
 *.tmp
@@ -44,3 +41,4 @@ apps/rag_assist/manuals/
 # Large binaries/models exceeding GitHub's 100 MB limit
 backend/bin/ffmpeg
 apps/3d_sensor_finder/mud-pump-sensor-viewer/model/mud_pump.glb
+config.bat

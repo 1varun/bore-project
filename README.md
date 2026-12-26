@@ -1,4 +1,4 @@
-# Bore Project — Drilling Rig SCADA & Telemetry Dashboard
+# Drilling Rig SCADA & Telemetry Dashboard
 
 A modern, full-stack Docker Compose platform for high-frequency OPC UA drilling rig telemetry, real-time monitoring, well-session management, 3D equipment sensor visualization, GTO PDF ingestion, and long-range historical analytics.
 
