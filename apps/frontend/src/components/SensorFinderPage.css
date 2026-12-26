@@ -1,0 +1,1337 @@
+.sf-page {
+  display: flex;
+  flex: 1 1 0%;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow: hidden;
+  color: #e9eff7;
+}
+
+.sf-page-state {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #aebdce;
+  font-size: 13px;
+}
+
+.sf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sf-tabs {
+  display: flex;
+  flex: 1 1 300px;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.sf-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid #263648;
+  border-radius: 8px;
+  background: #0d1621;
+  color: #aebed0;
+  font-family: Geist, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.sf-tab:hover {
+  border-color: #52677f;
+  color: #ffffff;
+}
+
+.sf-tab.is-active {
+  border-color: rgba(210, 163, 92, 0.9);
+  background: rgba(210, 163, 92, 0.12);
+  color: #ffe1ae;
+}
+
+.sf-tab-count {
+  display: inline-flex;
+  min-width: 1.55rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: #c8d8e9;
+}
+
+.sf-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #33485e;
+  border-radius: 7px;
+  background: #0e1925;
+  color: #dce8f5;
+  font-family: Geist, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.sf-btn:hover:not(:disabled) {
+  border-color: #d2a35c;
+  background: #162435;
+  color: #ffffff;
+}
+
+.sf-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sf-btn--primary {
+  border-color: rgba(210, 163, 92, 0.78);
+  background: linear-gradient(135deg, #a97840, #d1a45e 55%, #e6c791);
+  color: #1b1307;
+  box-shadow: 0 9px 20px -14px rgba(201, 154, 86, 0.85);
+}
+
+.sf-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #bd8648, #ddb16a 55%, #f0d19d);
+  color: #1b1307;
+}
+
+.sf-btn--small {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.sf-btn--active {
+  border-color: rgba(210, 163, 92, 0.85);
+  background: rgba(210, 163, 92, 0.16);
+  color: #ffe1ae;
+}
+
+.sf-layout {
+  display: grid;
+  flex: 1 1 0%;
+  grid-template-columns: minmax(275px, 330px) minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+
+.sf-library,
+.sf-viewer-shell {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #263648;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #0f1925 0%, #0a1018 68%, #080c13 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.sf-library-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 13px 8px;
+}
+
+.sf-library-head h2 {
+  font-family: Saira, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f3f6fb;
+}
+
+.sf-library-head p {
+  margin-top: 3px;
+  overflow: hidden;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #91a3b9;
+}
+
+.sf-count {
+  display: inline-flex;
+  flex: none;
+  min-width: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border: 1px solid rgba(102, 191, 214, 0.34);
+  border-radius: 999px;
+  background: rgba(46, 155, 179, 0.08);
+  color: #72d4e4;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+}
+
+.sf-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 11px 9px;
+  border: 1px solid #2b3d51;
+  border-radius: 8px;
+  background: #090f17;
+  color: #91a6bc;
+}
+
+.sf-search > .material-symbols-outlined {
+  margin-left: 9px;
+  font-size: 17px;
+}
+
+.sf-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 8px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #eaf3fc;
+  font-family: Geist, sans-serif;
+  font-size: 12px;
+}
+
+.sf-search input::placeholder {
+  color: #70869d;
+}
+
+.sf-search:focus-within {
+  border-color: #d2a35c;
+  box-shadow: 0 0 0 2px rgba(210, 163, 92, 0.1);
+}
+
+.sf-search-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #9eb0c5;
+  cursor: pointer;
+}
+
+.sf-search-clear:hover {
+  background: #172738;
+  color: #ffffff;
+}
+
+.sf-list {
+  display: flex;
+  flex: 1 1 0%;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding: 0 9px 9px;
+}
+
+.sf-row-wrap {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 2px;
+  border: 1px solid #1d2b3a;
+  border-radius: 8px;
+  background: #101b28;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.sf-row-wrap:hover {
+  border-color: #3d536b;
+  background: #142234;
+}
+
+.sf-row-wrap.is-selected {
+  border-color: rgba(210, 163, 92, 0.9);
+  background: #211d18;
+  box-shadow: inset 3px 0 0 #d2a35c;
+}
+
+.sf-row {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 9px;
+  border: 0;
+  background: transparent;
+  color: #e5eef8;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sf-row-title {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-family: Geist, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #edf4fc;
+}
+
+.sf-row code {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #62cbdc;
+}
+
+.sf-row-notes {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8fa4bb;
+}
+
+.sf-row-delete {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  margin: 3px 3px 3px 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #7890a8;
+  cursor: pointer;
+}
+
+.sf-row-delete:hover {
+  border-color: rgba(224, 160, 154, 0.48);
+  background: rgba(224, 160, 154, 0.09);
+  color: #ffd7d2;
+}
+
+.sf-row-delete .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.sf-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 14px;
+  color: #8fa2b8;
+  font-size: 11.5px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.sf-list-empty strong {
+  color: #cbd9e9;
+  font-family: Saira, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sf-list-empty .sf-btn {
+  margin-top: 3px;
+}
+
+.sf-library-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid #1b2a3a;
+  color: #8196ad;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.sf-library-foot .material-symbols-outlined {
+  margin-top: 1px;
+  flex: none;
+  font-size: 13px;
+}
+
+.sf-viewer-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #1b2a3a;
+  background: #0d1723;
+}
+
+.sf-viewer-head h2 {
+  font-family: Saira, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f2f6fb;
+}
+
+.sf-viewer-head p {
+  margin-top: 2px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  color: #8fa2b9;
+}
+
+.sf-viewer {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 250px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #152334 0%, #0a1018 68%, #070b10 100%);
+}
+
+.sf-viewer-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.sf-canvas-host {
+  position: absolute;
+  inset: 0;
+}
+
+.sf-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.sf-viewer-message {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 24px;
+  background: rgba(8, 14, 22, 0.84);
+  color: #aebed1;
+  font-size: 12px;
+  text-align: center;
+  backdrop-filter: blur(3px);
+}
+
+.sf-viewer-message strong {
+  color: #f0f5fc;
+  font-family: Saira, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sf-viewer-message--error strong {
+  color: #ffc7c2;
+}
+
+.sf-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #3b5068;
+  border-top-color: #e6b667;
+  border-radius: 50%;
+  animation: sf-spin 0.9s linear infinite;
+}
+
+@keyframes sf-spin { to { transform: rotate(360deg); } }
+
+.sf-reset-view {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
+  z-index: 4;
+  padding: 5px 10px;
+  border: 1px solid rgba(75, 102, 130, 0.7);
+  border-radius: 6px;
+  background: rgba(8, 14, 22, 0.84);
+  color: #d6e4f3;
+  font-family: Geist, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.sf-reset-view:hover:not(:disabled) {
+  border-color: #d2a35c;
+  color: #ffffff;
+}
+
+.sf-reset-view:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.sf-placement-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 6;
+  max-width: calc(100% - 32px);
+  padding: 7px 13px;
+  border: 1px solid rgba(210, 163, 92, 0.8);
+  border-radius: 8px;
+  background: rgba(40, 29, 13, 0.95);
+  color: #ffe1ae;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.sf-selected {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid #1b2a3a;
+  background: #0d1723;
+}
+
+.sf-selected-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(210, 163, 92, 0.52);
+  border-radius: 8px;
+  background: rgba(210, 163, 92, 0.1);
+  color: #efc37d;
+}
+
+.sf-selected-copy {
+  display: flex;
+  flex: 1 1 240px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sf-selected-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sf-selected-name strong {
+  color: #f1f6fc;
+  font-family: Saira, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sf-selected-name code {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: #64d3e4;
+}
+
+.sf-selected-copy p {
+  overflow: hidden;
+  color: #91a6bc;
+  font-size: 11px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sf-coords {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid #26394e;
+  border-radius: 6px;
+  background: #09121c;
+  color: #88a2bd;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.sf-empty-state {
+  display: flex;
+  flex: 1 1 0%;
+  min-height: 260px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px;
+  border: 1px dashed #31465c;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 20%, #122131 0%, #0a1018 72%);
+  color: #91a5bc;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.sf-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(210, 163, 92, 0.4);
+  border-radius: 50%;
+  background: rgba(210, 163, 92, 0.08);
+  color: #e7bb77;
+  font-size: 27px;
+}
+
+.sf-empty-state strong {
+  color: #f0f5fc;
+  font-family: Saira, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sf-empty-state p {
+  max-width: 460px;
+}
+
+.sf-empty-state .sf-btn {
+  margin-top: 5px;
+}
+
+.sf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 5, 9, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+.sf-modal {
+  display: flex;
+  width: min(500px, 100%);
+  max-height: calc(100vh - 40px);
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid #32475e;
+  border-top: 2px solid #c79654;
+  border-radius: 12px;
+  background: #0b141f;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6);
+  color: #e8eff8;
+}
+
+.sf-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sf-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: #d2a35c;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.sf-modal-head h2 {
+  color: #f2f6fb;
+  font-family: Saira, sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.sf-icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #98afc7;
+  cursor: pointer;
+}
+
+.sf-icon-btn:hover {
+  border-color: #3a5069;
+  background: #132130;
+  color: #ffffff;
+}
+
+.sf-point-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #2a4056;
+  border-radius: 7px;
+  background: #09131e;
+  color: #a9bfd5;
+  font-size: 11px;
+}
+
+.sf-point-preview span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sf-point-preview code {
+  color: #68d0e0;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+}
+
+.sf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #a4b7cc;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.sf-field em {
+  margin-left: 4px;
+  color: #6d839a;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.sf-field input,
+.sf-field textarea {
+  width: 100%;
+  border: 1px solid #2a4056;
+  border-radius: 7px;
+  background: #08111b;
+  padding: 8px 9px;
+  color: #edf4fc;
+  font-family: Geist, sans-serif;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  outline: none;
+}
+
+.sf-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.sf-field input:focus,
+.sf-field textarea:focus {
+  border-color: #c79654;
+  box-shadow: 0 0 0 2px rgba(210, 163, 92, 0.1);
+}
+
+.sf-field small {
+  color: #7e93aa;
+  font-family: Geist, sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.sf-field input[type="file"] {
+  padding: 6px;
+  font-family: Geist, sans-serif;
+  font-size: 11px;
+}
+
+.sf-form-error {
+  padding: 8px 10px;
+  border: 1px solid rgba(239, 111, 111, 0.6);
+  border-radius: 7px;
+  background: rgba(74, 22, 27, 0.55);
+  color: #ffc2bc;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.sf-form-note {
+  color: #e1b673;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sf-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.sf-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(430px, calc(100vw - 44px));
+  padding: 10px 13px;
+  border: 1px solid rgba(93, 192, 173, 0.6);
+  border-radius: 8px;
+  background: #0b2124;
+  color: #d6fff5;
+  font-size: 12px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+}
+
+.sf-toast.is-error {
+  border-color: rgba(239, 111, 111, 0.6);
+  background: #2a1418;
+  color: #ffd3ce;
+}
+
+@media (max-width: 950px) {
+  .sf-page {
+    overflow: hidden;
+  }
+
+  .sf-layout {
+    display: flex;
+    flex: 1 1 0%;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sf-library {
+    flex: 0 0 38%;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .sf-viewer-shell {
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+}
+
+/* Viewer option HUD: see-through, pin visibility and _PESO envelopes. */
+.sf-view-options {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(290px, calc(100% - 20px));
+  padding: 8px 10px;
+  border: 1px solid #2b3e53;
+  border-radius: 8px;
+  background: rgba(16, 24, 34, 0.92);
+  color: #d7e4f2;
+  font-family: Geist, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(7px);
+}
+
+.sf-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.sf-option input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: #d2a35c;
+  cursor: pointer;
+}
+
+.sf-opacity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 19px;
+  color: #8fa6bd;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.sf-opacity input[type="range"] {
+  width: 92px;
+  min-width: 60px;
+  accent-color: #d2a35c;
+  cursor: pointer;
+}
+
+.sf-progress {
+  width: min(300px, 72vw);
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1c2b3d;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.sf-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b98646, #f2c45b);
+  transition: width 150ms ease;
+}
+
+.sf-progress-pct {
+  color: #f0c77c;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+}
+
+.sf-best-view {
+  position: absolute;
+  right: 82px;
+  bottom: 11px;
+  z-index: 4;
+  padding: 5px 10px;
+  border: 1px solid rgba(210, 163, 92, 0.8);
+  border-radius: 6px;
+  background: rgba(40, 29, 13, 0.92);
+  color: #ffe1ae;
+  font-family: Geist, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.sf-best-view:hover:not(:disabled) {
+  background: rgba(75, 53, 22, 0.96);
+  color: #ffffff;
+}
+
+.sf-best-view:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+@media (max-width: 600px) {
+  .sf-view-options {
+    right: 6px;
+    top: 6px;
+    max-width: calc(100% - 12px);
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+
+  .sf-opacity input[type="range"] {
+    width: 70px;
+  }
+
+  .sf-best-view {
+    right: 78px;
+  }
+}
+
+.sf-viewer-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sf-btn--danger {
+  border-color: rgba(224, 160, 154, 0.45);
+  background: rgba(224, 160, 154, 0.06);
+  color: #f1bbb6;
+}
+
+.sf-btn--danger:hover:not(:disabled) {
+  border-color: rgba(239, 111, 111, 0.85);
+  background: rgba(81, 28, 34, 0.78);
+  color: #ffd9d4;
+}
+
+.sf-row-status {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border: 1px solid rgba(214, 177, 106, 0.55);
+  border-radius: 999px;
+  color: #efc67a;
+  font-family: 'Geist Mono', monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  background: rgba(214, 177, 106, 0.08);
+}
+
+/* Keep both Sensor Finder panels inside the monitor viewport; each list/viewer
+   scrolls or resizes internally instead of growing the page. */
+.cyber-shell.is-sensorfinder-shell {
+  height: var(--ui-viewport-height, 100vh);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cyber-shell.is-sensorfinder-shell > div:last-child {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cyber-shell main.is-sensorfinder {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sf-layout,
+.sf-library,
+.sf-viewer-shell,
+.sf-viewer {
+  min-height: 0;
+}
+
+/* Centre the equipment title in the viewing panel; admin actions stay right aligned. */
+.sf-viewer-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.sf-viewer-title {
+  grid-column: 2;
+  min-width: 0;
+  text-align: center;
+}
+
+.sf-viewer-title h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sf-viewer-actions {
+  grid-column: 3;
+  justify-self: end;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* Viewer panel title: larger, still fixed to the panel centre. */
+.sf-viewer-title h2 {
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* Keep Best view and Reset view visually separate with a proper gap. */
+.sf-view-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sf-view-actions .sf-best-view,
+.sf-view-actions .sf-reset-view {
+  position: static;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+}
+
+/* Match the viewer options card typography to the rest of the Sensor Finder. */
+.sf-view-options {
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.sf-option {
+  gap: 8px;
+}
+
+.sf-option input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+}
+
+.sf-opacity {
+  gap: 8px;
+  padding-left: 22px;
+  color: #a7bbd0;
+  font-family: Geist, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .sf-viewer-title h2 {
+    font-size: 21px;
+  }
+}
+
+/* Text label attached to the currently selected 3D pin. */
+.sf-pin-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  display: none;
+  max-width: min(360px, 72%);
+  overflow: hidden;
+  padding: 4px 9px;
+  border: 1px solid rgba(0, 229, 255, 0.7);
+  border-radius: 6px;
+  background: rgba(8, 14, 22, 0.95);
+  color: #eafcff;
+  font-family: Geist, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  will-change: transform;
+}
+
+/* Explicit placement button for queued / unplaced tags. */
+.sf-row-place {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  gap: 4px;
+  margin-right: 1px;
+  padding: 4px 7px;
+  border: 1px solid rgba(210, 163, 92, 0.72);
+  border-radius: 6px;
+  background: rgba(210, 163, 92, 0.1);
+  color: #f0c77c;
+  font-family: Geist, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.sf-row-place .material-symbols-outlined {
+  font-size: 14px;
+}
+
+.sf-row-place:hover {
+  border-color: #f0c77c;
+  background: rgba(210, 163, 92, 0.2);
+  color: #ffffff;
+}
+
+/* Compact viewing-panel title bar (keeps the larger title text). */
+.sf-viewer-head {
+  gap: 8px;
+  padding: 5px 10px;
+}
+
+.sf-viewer-title h2 {
+  line-height: 1.1;
+}
+
+.sf-viewer-actions .sf-btn {
+  gap: 4px;
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.sf-viewer-actions .sf-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+/* Tiny always-visible mouse-navigation hint at the foot of the viewer panel. */
+.sf-viewer-hint {
+  flex: none;
+  padding: 4px 10px 5px;
+  border-top: 1px solid #142231;
+  background: #0a121c;
+  color: #73869b;
+  font-family: Geist, sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.015em;
+  text-align: center;
+  user-select: none;
+}
+
+/* Collapsible sensor list: the toggle stays in the viewer title bar. */
+.sf-library-toggle {
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 4px 8px;
+  overflow: hidden;
+  border: 1px solid #304256;
+  border-radius: 6px;
+  background: rgba(18, 29, 42, 0.86);
+  color: #b9c8da;
+  font-family: Geist, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.sf-library-toggle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sf-library-toggle .material-symbols-outlined {
+  flex: none;
+  font-size: 16px;
+}
+
+.sf-library-toggle:hover {
+  border-color: rgba(210, 163, 92, 0.75);
+  background: rgba(42, 32, 18, 0.9);
+  color: #ffe1ae;
+}
+
+.sf-layout.is-library-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.sf-layout.is-library-collapsed .sf-library {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .sf-library-toggle span {
+    display: none;
+  }
+}
+
+/* Keep the sensor list inside the viewer height and make its own scroll bar obvious. */
+@media (min-width: 951px) {
+  .sf-layout {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .sf-library,
+  .sf-viewer-shell {
+    height: 100%;
+    max-height: 100%;
+  }
+}
+
+.sf-list {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #4a6078 #0a1018;
+  scrollbar-gutter: stable;
+}
+
+.sf-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sf-list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: #0a1018;
+}
+
+.sf-list::-webkit-scrollbar-thumb {
+  border: 2px solid #0a1018;
+  border-radius: 999px;
+  background: #4a6078;
+}
+
+.sf-list::-webkit-scrollbar-thumb:hover {
+  background: #69819b;
+}

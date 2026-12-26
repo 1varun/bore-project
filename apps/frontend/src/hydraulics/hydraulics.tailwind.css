@@ -1,0 +1,37 @@
+@tailwind utilities;
+
+/* Ported from live_hydraulics/frontend/styles.css, scoped to the hydraulics page. */
+@keyframes hydraulicFlow {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+
+.hydraulics-root .flow-animate {
+  animation: hydraulicFlow 0.9s linear infinite;
+}
+
+@keyframes alarmPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.hydraulics-root .pulse-alarm {
+  animation: alarmPulse 1s ease-in-out infinite;
+}
+
+.hydraulics-root ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.hydraulics-root ::-webkit-scrollbar-track {
+  background: #020617;
+}
+.hydraulics-root ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+.hydraulics-root ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* text-slate-400 secondary contrast enhanced at runtime by compiled CSS */

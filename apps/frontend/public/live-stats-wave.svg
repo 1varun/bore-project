@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14395f"/>
+      <stop offset="0.3" stop-color="#155d78"/>
+      <stop offset="0.56" stop-color="#277b70"/>
+      <stop offset="0.79" stop-color="#6652a3"/>
+      <stop offset="1" stop-color="#403d85"/>
+    </linearGradient>
+    <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#84ddff" stop-opacity=".24"/>
+      <stop offset="0.55" stop-color="#8ff0ce" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#d2b6ff" stop-opacity=".22"/>
+    </linearGradient>
+    <linearGradient id="waveB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".1"/>
+      <stop offset="0.6" stop-color="#b9ffe8" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="240" fill="url(#base)"/>
+  <path d="M0 178 C140 120 240 230 380 158 S640 78 790 164 S1050 232 1200 144 L1200 240 L0 240Z" fill="url(#waveA)"/>
+  <path d="M0 206 C150 148 285 232 430 180 S690 116 830 184 S1070 232 1200 176 L1200 240 L0 240Z" fill="url(#waveB)"/>
+  <path d="M0 116 C150 58 265 132 420 84 S665 16 810 86 S1055 142 1200 76" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+  <path d="M0 55 C150 100 280 26 430 68 S690 122 840 58 S1080 20 1200 66" fill="none" stroke="rgba(170,235,255,.13)" stroke-width="2"/>
+</svg>

@@ -1,0 +1,8 @@
+# Runtime packages used by the FastAPI RAG service. The container image
+# already provides FastAPI, Uvicorn and NumPy; PyMuPDF and requests are
+# installed from the vendored Linux wheels in ./wheels during Docker build.
+fastapi==0.110.0
+uvicorn==0.27.1
+numpy>=1.26,<3
+PyMuPDF==1.24.14
+requests>=2.31,<3

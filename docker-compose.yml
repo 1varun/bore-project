@@ -1,157 +1,271 @@
+name: bore
+
 networks:
   net-infra:
     driver: bridge
   net-public:
     driver: bridge
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   # ==========================================
   # 1. INFRASTRUCTURE 
   # ==========================================
   timescaledb:
-    image: timescale/timescaledb:latest-pg16
-    container_name: bore-infra-timescaledb
+    image: timescale/timescaledb@sha256:2f87efeaec6fbdd3ba4a6993b921c05d069cd8e980792cb23c7c5f32a6fe68a7
+    container_name: bore-timescaledb
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=boredb
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env and set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-boredb}
     volumes:
-      - timescaledb_data:/home/postgres/pgdata/data
+      - timescaledb_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
     networks:
       - net-infra
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
-
-  mqtt:
-    image: eclipse-mosquitto:latest
-    container_name: bore-infra-mqtt
-    ports:
-      - "1883:1883"
-      - "9001:9001"
-    volumes:
-      - ./backend/infra/mosquitto/config:/mosquitto/config
-      - ./backend/infra/mosquitto/data:/mosquitto/data
-      - ./backend/infra/mosquitto/log:/mosquitto/log
-    networks:
-      - net-infra
-    restart: unless-stopped
+    logging: *default-logging
 
   pgadmin:
-    image: dpage/pgadmin4
-    container_name: bore-infra-pgadmin
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=ivarun22@gmail.com
-      - PGADMIN_DEFAULT_PASSWORD=boreproject
-    ports:
-      - "5050:80"
-    networks:
-      - net-infra
-    restart: unless-stopped
-    depends_on:
-      - timescaledb
-
-  # ==========================================
-  # 2. BACKEND SERVICES 
-  # ==========================================
-  ingestion:
-    build: ./backend/services/ingestion
-    container_name: bore-srv-ingestion
-    environment:
-      - OPC_URL=opc.tcp://192.168.1.212:4096
-      - MQTT_BROKER_URL=mqtt://mqtt:1883
-      - PG_HOST=timescaledb
-      - PG_PORT=5432
-      - PG_USER=postgres
-      - PG_PASSWORD=postgres
-      - PG_DATABASE=boredb
+    image: dpage/pgadmin4@sha256:3591b3d02910dcd817dec6fcaa681c278ba6966945283dd0ea0042731c330c83
+    container_name: bore-pgadmin
     volumes:
-      - ./backend/services/ingestion/ignitiontags.xlsx:/app/ignitiontags.xlsx
-      - ./backend/services/ingestion/src/main.py:/app/src/main.py
-    networks:
-      - net-infra
-    depends_on:
-      - mqtt
-      - timescaledb
-    restart: unless-stopped
-
-  db_writer:
-    build: ./backend/services/writer
-    container_name: bore-srv-dbwriter
-    environment:
-      - MQTT_BROKER_URL=mqtt://mqtt:1883
-      - PG_HOST=timescaledb
-      - PG_PORT=5432
-      - PG_USER=postgres
-      - PG_PASSWORD=postgres
-      - PG_DATABASE=boredb
-    networks:
-      - net-infra
-    depends_on:
-      - mqtt
-      - timescaledb
-    restart: unless-stopped
-
-  modbus:
-    build: ./backend/services/modbus
-    container_name: bore-srv-modbus
+      - pgadmin_data:/var/lib/pgadmin
     ports:
-      - "5020:5020"
+      - "0.0.0.0:5050:80"
     environment:
-      - MQTT_BROKER_URL=mqtt://mqtt:1883
-      - MODBUS_PORT=5020
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Set PGADMIN_DEFAULT_EMAIL in .env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Set PGADMIN_DEFAULT_PASSWORD in .env}
+    profiles:
+      - tools
     networks:
       - net-infra
-    depends_on:
-      - mqtt
     restart: unless-stopped
-
-  witsml:
-    build: ./backend/services/witsml
-    container_name: bore-srv-witsml
-    ports:
-      - "8080:8080"
-    environment:
-      - MQTT_BROKER_URL=mqtt://mqtt:1883
-      - PORT=8080
-    networks:
-      - net-infra
     depends_on:
-      - mqtt
-    restart: unless-stopped
+      timescaledb:
+        condition: service_healthy
+    logging: *default-logging
 
   # ==========================================
-  # 3. WEB APPLICATIONS (API / FRONTEND)
+  # 2. APPLICATION SERVICES (INGESTOR + API + FRONTEND)
   # ==========================================
-  api_server:
-    build: ./backend/services/api
-    container_name: bore-app-api
-    ports:
-      - "3000:3000"
+  ingestor:
+    build:
+      context: ./backend
+      network: host
+    container_name: bore-ingestor
+    command: ["python", "-m", "src.ingestor"]
+    volumes:
+      - ./data/ignitiontags.xlsx:/data/ignitiontags.xlsx:ro
+      - backend_spool:/var/lib/bore/spool
     environment:
-      - MQTT_BROKER_URL=mqtt://mqtt:1883
-      - PG_HOST=timescaledb
-      - PG_PORT=5432
-      - PG_USER=postgres
-      - PG_PASSWORD=postgres
-      - PG_DATABASE=boredb
+      OPC_URL: ${OPC_URL:?Set OPC_URL in .env}
+      PG_HOST: timescaledb
+      PG_PORT: 5432
+      PG_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      PG_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PG_DATABASE: ${POSTGRES_DB:-boredb}
+      TIER1_DEADBAND_PCT: 0.005
+      TIER1_HEARTBEAT_MINUTES: 5
+      HEARTBEAT_MINUTES: 15
+      TIER3_INTERVAL: 3600
+      TIER3_HEARTBEAT_MINUTES: 0
+      TIER3_DEADBAND_PCT: 0
+      POLL_METRICS_INTERVAL: 60
+      SESSION_RECONCILE_INTERVAL: 10
+      AVAILABILITY_LEASE_SECONDS: 30
+      WRITER_QUEUE_SIZE: 2000
+      WRITER_BATCH_ROWS: 5000
+      SPOOL_DIR: /var/lib/bore/spool
+      SPOOL_MAX_MB: 1024
+      SHUTDOWN_TIMEOUT_SECONDS: 60
+    networks:
+      - net-infra
+    depends_on:
+      db_backup:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 120s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib, sys; sys.exit(0 if b'src.ingestor' in pathlib.Path('/proc/1/cmdline').read_bytes() else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
+
+  backend:
+    build:
+      context: ./backend
+      network: host
+    container_name: bore-backend
+    volumes:
+      - ./data/ignitiontags.xlsx:/data/ignitiontags.xlsx:ro
+      - ./data/gto:/var/lib/bore/gto
+      - ./data/sensor_models:/var/lib/bore/sensor-models
+      - ./data/sequence_photos:/var/lib/bore/sequence-photos:ro
+      - ./apps/rag_assist/data:/data/rag:ro
+      - ./apps/rag_assist/manuals:/data/manuals:ro
+      - ../network-monitor/inventory.csv:/var/lib/network-monitor/inventory.csv:ro
+    ports:
+      - "0.0.0.0:3000:3000"
+      - "0.0.0.0:5020:5020"
+    environment:
+      PORT: 3000
+      MODBUS_EGRESS_PORT: 5020
+      OPC_URL: ${OPC_URL:?Set OPC_URL in .env}
+      PG_HOST: timescaledb
+      PG_PORT: 5432
+      PG_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      PG_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PG_DATABASE: ${POSTGRES_DB:-boredb}
+      EMBEDDED_INGESTION: "false"
+      AVAILABILITY_LEASE_SECONDS: 30
+      GTO_DIR: /var/lib/bore/gto
+      SENSOR_MODELS_DIR: /var/lib/bore/sensor-models
+      SEQUENCE_PHOTOS_DIR: /var/lib/bore/sequence-photos
+      CAMERA_USERNAME: ${CAMERA_USERNAME:-}
+      CAMERA_PASSWORD: ${CAMERA_PASSWORD:-}
+      RAG_ASSISTANT_URL: http://rag-assistant:8000
+      RAG_INDEX_DB: /data/rag/manuals.sqlite3
+      RAG_MANUALS_DIR: /data/manuals
+      KUMA_STATUS_BASE_URL: http://192.168.1.100:3001
+      KUMA_STATUS_PUBLIC_URL: http://192.168.1.100:3001
+      KUMA_STATUS_SLUG: hmi-network-status
+      SMOKEPING_URL: http://192.168.1.100:8081/smokeping/smokeping.cgi
+      NETWORK_INVENTORY_PATH: /var/lib/network-monitor/inventory.csv
+      SHUTDOWN_TIMEOUT_SECONDS: 60
     networks:
       - net-infra
       - net-public
     depends_on:
-      - mqtt
-      - timescaledb
+      db_backup:
+        condition: service_healthy
     restart: unless-stopped
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+
+  rag-assistant:
+    build:
+      context: ./apps/rag_assist
+      network: host
+    image: bore-rag-assistant:latest
+    container_name: bore-rag-assistant
+    volumes:
+      - ./apps/rag_assist/data:/data/rag
+      - ./apps/rag_assist/manuals:/data/manuals:ro
+    environment:
+      RAG_DB_PATH: /data/rag/manuals.sqlite3
+      RAG_MANUALS_DIR: /data/manuals
+      OLLAMA_URL: http://ollama:11434
+      RAG_ANSWER_MODEL: llama3.2
+      RAG_EMBEDDING_MODEL: nomic-embed-text
+      RAG_TOP_K: 6
+    networks:
+      - net-infra
+    restart: unless-stopped
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging: *default-logging
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+      OLLAMA_KEEP_ALIVE: "5m"
+    networks:
+      - net-infra
+    expose:
+      - "11434"
+    restart: unless-stopped
+    mem_limit: 4g
+    logging: *default-logging
 
   frontend:
-    build: ./apps/frontend
-    container_name: bore-app-frontend
+    build:
+      context: ./apps/frontend
+      network: host
+      target: production
+      args:
+        VITE_API_BASE: ""
+    image: boreline/frontend:production
+    container_name: bore-frontend
     ports:
-      - "5173:5173"
+      - "0.0.0.0:5173:80"
+    volumes:
+      - ./apps/3d_sensor_finder/mud-pump-sensor-viewer:/usr/share/nginx/html/3d-sensor-finder:ro
     networks:
       - net-public
     depends_on:
-      - api_server
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+
+  db_backup:
+    image: timescale/timescaledb@sha256:2f87efeaec6fbdd3ba4a6993b921c05d069cd8e980792cb23c7c5f32a6fe68a7
+    container_name: bore-db_backup
+    entrypoint: ["sh", "/scripts/backup-entrypoint.sh"]
+    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
+    environment:
+      PGHOST: timescaledb
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:-boredb}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./backend/db/backup-entrypoint.sh:/scripts/backup-entrypoint.sh:ro
+      - ./backend/db/backup.sh:/scripts/backup.sh:ro
+      - ./backend/db/migrations:/migrations:ro
+      - ./backups:/backups
+      - ./data/gto:/gto:ro
+      - ./data/sensor_models:/sensor-models:ro
+      - db_backup_scratch:/var/lib/postgresql/data:ro
+    networks:
+      - net-infra
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/migrations-ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
 
 volumes:
+  backend_spool:
+  db_backup_scratch:
+  pgadmin_data:
   timescaledb_data:
+  ollama_models:

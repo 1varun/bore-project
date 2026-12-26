@@ -1,0 +1,9 @@
+# Offline overlay build for this air-gapped deployment.
+# bore-backend:base is the already-provisioned runtime image that contains all
+# pip dependencies. Only application source changes are layered on top, so no
+# package download or internet access is required.
+FROM bore-backend:base
+
+USER root
+COPY --chown=appuser:appuser src/ ./src/
+USER appuser

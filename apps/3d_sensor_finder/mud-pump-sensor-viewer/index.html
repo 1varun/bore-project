@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mud Pump – Sensor Locator</title>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<style>
+  :root{
+    --bg:#0f1318; --panel:#161c24; --panel2:#1c242e; --line:#2a3542; --text:#e6ebf1; --muted:#8a98a8;
+    --accent:#ff9f1c; --accent2:#2ec4b6; --danger:#ef476f;
+    --pressure:#4ea8ff; --temperature:#ff6b6b; --vibration:#b388ff; --flow:#2ec4b6; --level:#ffd166; --speed:#7bd88f; --position:#f78fb3; --other:#9aa7b5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+  #app{display:grid;grid-template-columns:360px 1fr;height:100%}
+  aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:16px;letter-spacing:.2px}
+  header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+  .tools{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  input[type=search],input[type=text],select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:8px;font:inherit}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:3px 9px;border-radius:99px;font-size:12px;cursor:pointer;user-select:none}
+  .chip.on{color:#111;background:var(--accent);border-color:var(--accent)}
+  #list{overflow:auto;flex:1;padding:8px}
+  .item{border:1px solid transparent;border-radius:10px;padding:10px 10px;margin-bottom:6px;background:var(--panel2);cursor:pointer;display:block}
+  .item:hover{border-color:var(--line)}
+  .item.active{border-color:var(--accent);background:#2a2216}
+  .row{display:flex;align-items:center;gap:10px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--other);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+  .name{font-weight:600}
+  .meta{color:var(--muted);font-size:12px}
+  .badge{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .badge.normal{color:#7bd88f;border-color:#2e5a3b}
+  .badge.warning{color:#ffd166;border-color:#6b5a21}
+  .badge.alarm{color:#ff7b95;border-color:#6b2a39}
+  .detail{margin:8px 0 0 22px;color:var(--muted);font-size:12.5px;display:none}
+  .item.active .detail{display:block}
+  .detail b{color:var(--text);font-weight:600}
+  .detail .kv{display:grid;grid-template-columns:92px 1fr;gap:2px 8px;margin-top:6px}
+  .foot{border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap}
+  button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 11px;border-radius:8px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:600}
+  button.danger:hover{border-color:var(--danger);color:var(--danger)}
+  main{position:relative;min-width:0;min-height:0}
+  #stage{position:absolute;inset:0}
+  #stage canvas{display:block;width:100%;height:100%;outline:none}
+  #tag{position:absolute;left:0;top:0;pointer-events:none;display:none;white-space:nowrap;background:rgba(10,13,17,.92);border:1px solid var(--accent);padding:3px 9px;border-radius:6px;font-size:12.5px;font-weight:600;will-change:transform}
+  #tag::after{content:"";position:absolute;left:-1px;bottom:-6px;width:2px;height:6px;background:var(--accent)}
+  #occ{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;background:rgba(239,71,111,.95);color:#fff;font-weight:600;padding:7px 14px;border-radius:10px;text-align:center;max-width:80%}
+  #occ button{margin-left:8px;padding:3px 9px}
+  #toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:none;background:rgba(22,28,36,.96);border:1px solid var(--accent);padding:8px 14px;border-radius:10px;max-width:80%;text-align:center}
+  .hud{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .card{background:rgba(22,28,36,.92);border:1px solid var(--line);border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px)}
+  .card label{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;cursor:pointer;user-select:none}
+  .card .sl{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--muted);font-size:12px}
+  .card input[type=range]{width:120px}
+  #loading{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10}
+  #bar{width:300px;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  #bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+  #err{color:var(--danger);max-width:520px;text-align:center;white-space:pre-wrap}
+  #pick{position:absolute;left:12px;bottom:12px;max-width:420px;display:none}
+  #pick h4{margin:0 0 6px;font-size:13px}
+  #pick .kv{display:grid;grid-template-columns:70px 1fr;gap:2px 8px;font-size:12.5px;color:var(--muted)}
+  #pick .kv b{color:var(--text);font-weight:600;word-break:break-all}
+  #pick .btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  #hint{position:absolute;left:12px;top:12px;color:var(--muted);font-size:12px;background:rgba(22,28,36,.8);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
+  #editBanner{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--accent);color:#111;font-weight:600;padding:6px 14px;border-radius:99px}
+  body.edit #editBanner{display:block}
+  body.edit #hint{display:none}
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:16px;width:360px}
+  dialog::backdrop{background:rgba(0,0,0,.55)}
+  dialog h3{margin:0 0 10px}
+  dialog .f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  dialog .f span{font-size:12px;color:var(--muted)}
+  dialog .acts{display:flex;justify-content:flex-end;gap:8px}
+  @media (max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:42% 58%} aside{order:2;border-right:0;border-top:1px solid var(--line)} main{order:1}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <header>
+      <h1>Mud Pump 14T2200-022A</h1>
+      <p><span id="count">0</span> sensors &middot; click one to locate it on the 3D model</p>
+    </header>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name, tag, part number…">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="list"></div>
+    <div class="foot">
+      <button id="btnEdit">✎ Edit / place sensors</button>
+      <button id="btnExport">⬇ Export JSON</button>
+      <button id="btnReset" class="danger" title="Discard local edits and reload sensors.json">Reset</button>
+    </div>
+  </aside>
+  <main>
+    <div id="stage"></div>
+    <div id="tag"></div><div id="occ"></div><div id="toast"></div>
+    <div id="hint">Drag: rotate · Right-drag: pan · Wheel: zoom · Pins are solid: walls hide them</div>
+    <div id="editBanner">EDIT MODE – click the model to pick a location</div>
+    <div class="hud">
+      <div class="card">
+        <label title="Fades the equipment body so you can see the sensor through it"><input type="checkbox" id="xray"> See-through mode (ghost body)</label>
+        <div class="sl">Opacity <input type="range" id="ghost" min="3" max="60" value="14"></div>
+        <label style="margin-top:8px"><input type="checkbox" id="allpins" checked> Show all sensor pins</label>
+        <label style="margin-top:8px" title="Weight/mass-property envelope bodies exported with the CAD model"><input type="checkbox" id="peso"> Show _PESO (weight envelope) bodies</label>
+        <div style="margin-top:8px;display:flex;gap:6px"><button id="btnBest" class="primary">◎ Best view</button><button id="btnHome">⌂ Home</button><button id="btnClear">Clear selection</button></div>
+      </div>
+    </div>
+    <div id="pick" class="card"></div>
+    <div id="loading"><div>Loading 3D model…</div><div id="bar"><i></i></div><div id="pct" class="meta">0%</div><div id="err"></div></div>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle">New sensor</h3>
+  <div class="f"><span>Name</span><input type="text" id="fName"></div>
+  <div class="f"><span>Tag / ID (e.g. PT-101)</span><input type="text" id="fTag"></div>
+  <div class="f"><span>Type</span><select id="fType"></select></div>
+  <div class="f"><span>Unit (optional)</span><input type="text" id="fUnit"></div>
+  <div class="f"><span>Description (optional)</span><input type="text" id="fDesc"></div>
+  <div class="acts"><button id="dlgCancel">Cancel</button><button class="primary" id="dlgOk">Save</button></div>
+</dialog>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ------------------------------------------------------------------ config */
+const MODEL_URL   = './model/mud_pump.glb';
+const SENSORS_URL = './sensors.json';
+const LS_KEY      = 'mudpump.sensors.v1';
+const TYPES = ['pressure','temperature','vibration','flow','level','speed','position','other'];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+
+/* ------------------------------------------------------------------ state */
+let sensors = [];           // {id,name,type,tag,part,position:[x,y,z],unit,status,description}
+let selectedId = null;
+let editMode = false;
+let lastPick = null;        // {point:Vector3, part:string, assembly:string}
+let activeFilter = new Set();
+let modelRoot = null, modelBox = new THREE.Box3(), modelCenter = new THREE.Vector3(), modelDiag = 1;
+const instancesByPart = new Map();   // partNo -> [rootObject]
+const materialInfo = new Map();      // material -> {transparent,opacity,depthWrite}
+const highlighted = [];              // {mesh, material}
+let flyAnim = null, homeView = null, pesoCount = 0;
+function setPesoVisible(v){ if (v) camera.layers.enable(1); else camera.layers.disable(1); }
+
+/* ------------------------------------------------------------------ three setup */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1318);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.9;
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(3, 8, 5); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+
+const highlightMat = new THREE.MeshStandardMaterial({ color: 0xff9f1c, emissive: 0xff6a00, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.5 });
+
+function resize(){
+  const r = stage.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+/* ------------------------------------------------------------------ helpers */
+const origName = o => (o.userData && o.userData.name) || o.name || '';
+const isPRT = o => /\.PRT$/i.test(origName(o)) || /PRT$/.test(o.name);
+const isASM = o => /\.ASM$/i.test(origName(o)) || /ASM$/.test(o.name);
+const clean = s => s.replace(/\.(PRT|ASM)$/i, '').replace(/(PRT|ASM)$/, '');
+
+function partRootOf(obj){          // outermost PRT ancestor
+  let n = obj, found = null;
+  while (n) { if (isPRT(n)) found = n; n = n.parent; }
+  return found;
+}
+function assemblyOf(root){
+  let n = root ? root.parent : null;
+  while (n) { if (isASM(n)) return clean(origName(n)); n = n.parent; }
+  return '';
+}
+const fmt = a => '[' + a.map(v => v.toFixed(3)).join(', ') + ']';
+const typeColor = t => css(TYPES.includes(t) ? t : 'other');
+
+/* ------------------------------------------------------------------ load model */
+const bar = document.querySelector('#bar i'), pct = document.getElementById('pct'), errEl = document.getElementById('err');
+function loadModel(){
+  return new Promise((res, rej) => {
+    new GLTFLoader().load(MODEL_URL, g => res(g),
+      e => { if (e.total) { const p = Math.round(e.loaded / e.total * 100); bar.style.width = p + '%'; pct.textContent = p + '%'; }
+             else { pct.textContent = (e.loaded/1048576).toFixed(0) + ' MB'; } },
+      rej);
+  });
+}
+function prepareModel(gltf){
+  modelRoot = gltf.scene; scene.add(modelRoot);
+  modelRoot.updateMatrixWorld(true);
+  modelBox.setFromObject(modelRoot); modelBox.getCenter(modelCenter);
+  modelDiag = modelBox.getSize(new THREE.Vector3()).length();
+  camera.near = modelDiag / 2000; camera.far = modelDiag * 30; camera.updateProjectionMatrix();
+  modelRoot.traverse(o => {
+    if (o.isMesh) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => { if (!materialInfo.has(m)) materialInfo.set(m, { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite }); });
+      const root = partRootOf(o); o.userData.partRoot = root;
+      if (root && /PESO/i.test(origName(root))) { o.layers.set(1); o.userData.peso = true; pesoCount++; }
+    }
+    if (isPRT(o) && !(o.parent && isPRT(o.parent))) {
+      const k = clean(origName(o)); if (!instancesByPart.has(k)) instancesByPart.set(k, []); instancesByPart.get(k).push(o);
+    }
+  });
+  // home view: look from front-right-above
+  const d = modelDiag * 0.9;
+  homeView = { pos: modelCenter.clone().add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(d)), target: modelCenter.clone() };
+  camera.position.copy(homeView.pos); controls.target.copy(homeView.target); controls.update();
+}
+
+/* ------------------------------------------------------------------ x-ray & highlight */
+function applyXray(){
+  const on = document.getElementById('xray').checked && selectedId !== null;
+  const op = +document.getElementById('ghost').value / 100;
+  materialInfo.forEach((o, m) => {
+    if (on) { m.transparent = true; m.opacity = Math.min(o.opacity, op); m.depthWrite = false; }
+    else    { m.transparent = o.transparent; m.opacity = o.opacity; m.depthWrite = o.depthWrite; }
+    m.needsUpdate = true;
+  });
+}
+function clearHighlight(){
+  highlighted.forEach(h => { h.mesh.material = h.material; });
+  highlighted.length = 0;
+}
+function highlightPart(root){
+  clearHighlight();
+  root.traverse(o => { if (o.isMesh) { highlighted.push({ mesh: o, material: o.material }); o.material = highlightMat; o.renderOrder = 5; } });
+}
+function nearestInstance(part, pos){
+  const list = instancesByPart.get(clean(part)); if (!list || !list.length) return null;
+  let best = null, bd = Infinity; const b = new THREE.Box3(), c = new THREE.Vector3();
+  for (const r of list) { b.setFromObject(r); b.getCenter(c); const d = b.containsPoint(pos) ? -1 : c.distanceTo(pos); if (d < bd) { bd = d; best = r; } }
+  return best;
+}
+
+/* ------------------------------------------------------------------ 3D sensor pins (real scene objects, depth-tested) */
+const markerGroup = new THREE.Group(); scene.add(markerGroup);
+const markers = new Map();           // sensorId -> THREE.Group
+let hoverId = null, occluded = false;
+const seeThrough = () => document.getElementById('xray').checked;
+const UP = new THREE.Vector3(0, 1, 0);
+const unitSphere = new THREE.SphereGeometry(1, 20, 14);
+const unitStem = new THREE.CylinderGeometry(0.22, 0.22, 3, 8); unitStem.translate(0, 1.5, 0);     // base at origin, points +Y
+const unitRing = new THREE.RingGeometry(1.7, 2.3, 40); unitRing.rotateX(-Math.PI / 2);          // flat disc on the surface
+
+function normalOf(s){ return s.normal ? new THREE.Vector3(...s.normal).normalize() : UP.clone(); }
+function buildMarkers(){
+  markerGroup.clear(); markers.clear();
+  sensors.forEach(s => {
+    if (!s.position) return;
+    const col = new THREE.Color(typeColor(s.type));
+    const g = new THREE.Group();
+    const stem = new THREE.Mesh(unitStem, new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.5, metalness: 0.2 }));
+    const ball = new THREE.Mesh(unitSphere, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.4, roughness: 0.4 }));
+    ball.position.y = 3.8;
+    const halo = new THREE.Mesh(unitRing, new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    halo.position.y = 0.08; halo.visible = false;
+    stem.userData.sensorId = ball.userData.sensorId = s.id;
+    g.add(stem, ball, halo);
+    g.userData = { id: s.id, stem, ball, halo, baseColor: col };
+    g.position.set(...s.position);
+    g.quaternion.setFromUnitVectors(UP, normalOf(s));
+    markerGroup.add(g); markers.set(s.id, g);
+  });
+}
+const minPinSize = () => modelDiag * 0.0025;
+function pinScale(g){ return Math.max(minPinSize(), camera.position.distanceTo(g.position) * 0.0055); }
+const ballWorldPos = (g, sc) => g.position.clone().addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(g.quaternion), 3.8 * sc);
+function updateMarkers(now){
+  const showAll = document.getElementById('allpins').checked;
+  markers.forEach((g, id) => {
+    const s = sensors.find(x => x.id === id); if (!s) return;
+    const active = id === selectedId, hov = id === hoverId;
+    g.visible = (showAll || active || hov) && matchesFilter(s);
+    const sc = pinScale(g) * (active ? 2.2 : hov ? 1.5 : 1);
+    g.scale.setScalar(sc);
+    const u = g.userData;
+    u.ball.material.color.set(active ? 0x00e5ff : u.baseColor); u.ball.material.emissive.set(active ? 0x00b8d4 : u.baseColor);
+    u.ball.material.emissiveIntensity = active ? 0.9 : 0.4;
+    u.halo.visible = active;
+    if (active) { const k = 1 + 0.35 * Math.sin(now / 250); u.halo.scale.set(k, 1, k); u.halo.material.opacity = 0.9 - 0.5 * (k - 0.65) / 0.7; }
+  });
+  // floating name tag for the selected sensor only (hidden whenever the pin itself is hidden behind the body)
+  const tag = document.getElementById('tag'), g = markers.get(selectedId), s = sensors.find(x => x.id === selectedId);
+  if (!g || !s || !g.visible || occluded) { tag.style.display = 'none'; return; }
+  const p = ballWorldPos(g, g.scale.x).project(camera);
+  if (p.z > 1 || p.z < -1) { tag.style.display = 'none'; return; }
+  tag.textContent = (s.tag ? s.tag + ' · ' : '') + s.name; tag.style.display = 'block';
+  const w = stage.clientWidth, h = stage.clientHeight;
+  tag.style.transform = `translate(${(p.x * .5 + .5) * w + 14}px, ${(-p.y * .5 + .5) * h - 34}px)`;
+}
+
+/* ---- occlusion: is the selected pin hidden behind equipment from the current viewpoint? */
+const occRay = new THREE.Raycaster();
+let rayMeshes = [];                       // {mesh, box} for every solid (non-PESO) mesh, world-space AABB cached once
+function buildRayIndex(){
+  modelRoot.updateMatrixWorld(true); rayMeshes = [];
+  modelRoot.traverse(o => {
+    if (!o.isMesh || o.userData.peso) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    rayMeshes.push({ mesh: o, box: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).expandByScalar(1e-4) });
+  });
+}
+const _hits = [], _pt = new THREE.Vector3();
+function blockers(from, to, margin, firstOnly = true){
+  const dir = to.clone().sub(from), dist = dir.length(); const out = [];
+  if (dist < 1e-6) return out;
+  occRay.set(from, dir.normalize()); occRay.near = 0; occRay.far = Math.max(0, dist - margin);
+  const far = occRay.far;
+  for (const r of rayMeshes) {
+    if (!occRay.ray.intersectsBox(r.box)) continue;
+    if (r.box.distanceToPoint(from) > far) continue;
+    _hits.length = 0; r.mesh.raycast(occRay, _hits);
+    if (_hits.length) { out.push(r.mesh); if (firstOnly) return out; }
+  }
+  return out;
+}
+function isBlocked(from, to, margin){ return blockers(from, to, margin, true).length > 0; }
+function checkOcclusion(){
+  const g = markers.get(selectedId), notice = document.getElementById('occ');
+  if (!g || !modelRoot || seeThrough()) { occluded = false; notice.style.display = 'none'; return; }
+  const sc = g.scale.x; occluded = isBlocked(camera.position, ballWorldPos(g, sc), sc * 1.5);
+  if (occluded) { notice.style.display = 'block'; notice.innerHTML = 'Sensor is hidden behind the equipment body from this angle <button id="occBest">◎ Best view</button>'; document.getElementById('occBest').onclick = () => bestViewFor(selectedId); }
+  else notice.style.display = 'none';
+}
+setInterval(checkOcclusion, 150);
+
+/* ---- mount point: snap a position that sits inside a part onto that part's outer surface, and get its normal */
+const DIRS26 = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (x || y || z) DIRS26.push(new THREE.Vector3(x, y, z).normalize());
+function worldNormal(hit){ const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld); return n; }
+function snapMount(s){
+  if (s.normal || !s.part || !s.position) return;
+  const pos = new THREE.Vector3(...s.position), root = nearestInstance(s.part, pos); if (!root) return;
+  const R = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()).length() + modelDiag * 0.01;
+  const rc = new THREE.Raycaster(); let best = null, bd = Infinity;
+  for (const d of DIRS26) {
+    rc.set(pos.clone().addScaledVector(d, R), d.clone().negate());
+    const hit = rc.intersectObject(root, true).find(h => h.object.isMesh); if (!hit) continue;
+    const dd = hit.point.distanceTo(pos); if (dd < bd) { bd = dd; best = hit; }
+  }
+  if (best) { const n = worldNormal(best); 
+    s.position = best.point.toArray().map(v => +v.toFixed(4)); s.normal = n.toArray().map(v => +v.toFixed(4)); }
+}
+
+/* ---- best view: find a camera direction with a clear line of sight to the pin */
+function bestViewFor(id){
+  const s = sensors.find(x => x.id === id), g = markers.get(id); if (!s || !g) return;
+  const v = findClearView(s);
+  if (v) { flyAnim = { t0: performance.now(), dur: 1000, p0: camera.position.clone(), t0v: controls.target.clone(), p1: v.cam, t1v: v.target }; }
+  else {
+    if (!seeThrough()) { document.getElementById('xray').checked = true; applyXray(); toast('This sensor is enclosed by other parts, so see-through mode was switched on.'); }
+    flyAnim = null; fallbackFly(s);
+  }
+}
+function findClearView(s){
+  const pos = new THREE.Vector3(...s.position), n = normalOf(s);
+  const root = s.part ? nearestInstance(s.part, pos) : null;
+  const partSize = root ? new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()).length() : 0;
+  const sc0 = Math.max(minPinSize(), modelDiag * 0.2 * 0.0055) * 2.2;
+  const ball = pos.clone().addScaledVector(n, 3.8 * sc0);
+  const cands = [], N = 72;
+  for (let i = 0; i < N; i++) {                                   // Fibonacci sphere
+    const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963;
+    const d = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    const score = d.dot(n) + 0.25 * d.y; if (d.dot(n) > -0.05) cands.push({ d, score });
+  }
+  cands.sort((a, b) => b.score - a.score);
+  for (const f of [1, 0.6, 0.35]) {
+    const dist = Math.max(modelDiag * 0.2, partSize * 3) * f;
+    for (const c of cands) {
+      const cam = ball.clone().addScaledVector(c.d, dist);
+      if (!isBlocked(cam, ball, sc0 * 1.5)) return { cam, target: pos.clone() };
+    }
+  }
+  return null;
+}
+function fallbackFly(s){
+  const pos = new THREE.Vector3(...s.position), n = normalOf(s);
+  flyAnim = { t0: performance.now(), dur: 1000, p0: camera.position.clone(), t0v: controls.target.clone(), p1: pos.clone().addScaledVector(n, modelDiag * 0.1).add(new THREE.Vector3(0, modelDiag * 0.03, 0)), t1v: pos };
+}
+let toastTimer = null;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 4500); }
+
+/* ------------------------------------------------------------------ selection / locate */
+function selectSensor(id, { fly = true } = {}){
+  selectedId = id;
+  const s = sensors.find(x => x.id === id);
+  clearHighlight(); occluded = false; document.getElementById('occ').style.display = 'none';
+  if (!s) { applyXray(); renderList(); return; }
+  let pos = s.position ? new THREE.Vector3(...s.position) : null;
+  const root = s.part ? nearestInstance(s.part, pos || modelCenter) : null;
+  if (!pos && root) { pos = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3()); s.position = pos.toArray(); }
+  if (!s.normal) { snapMount(s); buildMarkers(); persist(); }
+  if (root) highlightPart(root);
+  applyXray();
+  if (s.position && fly) bestViewFor(s.id);
+  renderList();
+  const el = document.querySelector('.item.active'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function stepFly(now){
+  if (!flyAnim) return;
+  let k = Math.min(1, (now - flyAnim.t0) / flyAnim.dur); const e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+  camera.position.lerpVectors(flyAnim.p0, flyAnim.p1, e);
+  controls.target.lerpVectors(flyAnim.t0v, flyAnim.t1v, e);
+  if (k >= 1) flyAnim = null;
+}
+function goHome(){
+  if (!homeView) return;
+  flyAnim = { t0: performance.now(), dur: 900, p0: camera.position.clone(), t0v: controls.target.clone(), p1: homeView.pos.clone(), t1v: homeView.target.clone() };
+}
+function clearSelection(){ selectSensor(null); }
+
+/* ---- click / hover on 3D pins (a pin hidden behind a wall cannot be clicked) */
+const pinRay = new THREE.Raycaster(), pinNdc = new THREE.Vector2();
+function pinAt(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  pinNdc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  pinRay.setFromCamera(pinNdc, camera);
+  const hits = pinRay.intersectObjects(markerGroup.children.filter(g => g.visible), true).filter(h => h.object.userData.sensorId);
+  if (!hits.length) return null;
+  const h = hits[0];
+  if (!seeThrough() && modelRoot && isBlocked(camera.position, h.point, modelDiag * 0.0005)) return null;
+  return h.object.userData.sensorId;
+}
+let hoverBusy = false;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (hoverBusy || e.buttons) return; hoverBusy = true;
+  requestAnimationFrame(() => { hoverBusy = false; const id = pinAt(e); renderer.domElement.style.cursor = id ? 'pointer' : ''; if (!listHover) hoverId = id; });
+});
+let listHover = false;
+
+/* ------------------------------------------------------------------ sidebar list */
+const listEl = document.getElementById('list'), chipsEl = document.getElementById('chips'), qEl = document.getElementById('q');
+function matchesFilter(s){
+  if (activeFilter.size && !activeFilter.has(s.type)) return false;
+  const q = qEl.value.trim().toLowerCase(); if (!q) return true;
+  return [s.name, s.tag, s.id, s.part, s.type, s.description].filter(Boolean).join(' ').toLowerCase().includes(q);
+}
+function renderChips(){
+  const present = [...new Set(sensors.map(s => s.type))];
+  chipsEl.innerHTML = '';
+  present.forEach(t => {
+    const c = document.createElement('span'); c.className = 'chip' + (activeFilter.has(t) ? ' on' : ''); c.textContent = t;
+    c.onclick = () => { activeFilter.has(t) ? activeFilter.delete(t) : activeFilter.add(t); renderChips(); renderList(); };
+    chipsEl.appendChild(c);
+  });
+}
+function renderList(){
+  document.getElementById('count').textContent = sensors.length;
+  listEl.innerHTML = '';
+  sensors.filter(matchesFilter).forEach(s => {
+    const a = document.createElement('div'); a.className = 'item' + (s.id === selectedId ? ' active' : '');
+    const st = s.status || 'normal';
+    a.innerHTML = `<div class="row"><span class="dot" style="background:${typeColor(s.type)}"></span>
+      <div><div class="name"></div><div class="meta"></div></div><span class="badge ${st}">${st}</span></div>
+      <div class="detail"></div>`;
+    a.querySelector('.name').textContent = s.name;
+    a.querySelector('.meta').textContent = [s.tag, s.type].filter(Boolean).join(' · ');
+    const kv = [['Tag', s.tag], ['Type', s.type], ['Unit', s.unit], ['Part no.', s.part && clean(s.part)], ['Location', s.position && fmt(s.position)]]
+      .filter(r => r[1]).map(r => `<span>${r[0]}</span><b>${String(r[1]).replace(/</g,'&lt;')}</b>`).join('');
+    a.querySelector('.detail').innerHTML = (s.description ? `<div>${String(s.description).replace(/</g,'&lt;')}</div>` : '') + `<div class="kv">${kv}</div>` +
+      (editMode ? `<div style="margin-top:8px;display:flex;gap:6px"><button data-a="edit">Edit info</button><button data-a="del" class="danger">Delete</button></div>` : '');
+    a.onclick = e => {
+      const act = e.target.dataset && e.target.dataset.a;
+      if (act === 'del') { if (confirm('Delete sensor "' + s.name + '"?')) { sensors = sensors.filter(x => x !== s); persist(); selectedId = null; clearHighlight(); applyXray(); refreshAll(); } return; }
+      if (act === 'edit') { openDialog(s); return; }
+      selectSensor(s.id);
+    };
+    a.onmouseenter = () => { hoverId = s.id; listHover = true; };
+    a.onmouseleave = () => { hoverId = null; listHover = false; };
+    listEl.appendChild(a);
+  });
+}
+function refreshAll(){ renderChips(); renderList(); buildMarkers(); }
+qEl.addEventListener('input', () => renderList());
+
+/* ------------------------------------------------------------------ persistence */
+function persist(){ try { localStorage.setItem(LS_KEY, JSON.stringify(sensors)); } catch (e) {} }
+async function loadSensors(force = false){
+  if (!force) { try { const raw = localStorage.getItem(LS_KEY); if (raw) { sensors = JSON.parse(raw); return; } } catch (e) {} }
+  const r = await fetch(SENSORS_URL, { cache: 'no-store' }); const j = await r.json();
+  sensors = Array.isArray(j) ? j : j.sensors;
+}
+document.getElementById('btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify({ sensors }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sensors.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+document.getElementById('btnReset').onclick = async () => {
+  if (!confirm('Discard all local edits and reload sensors.json?')) return;
+  localStorage.removeItem(LS_KEY); await loadSensors(true); selectedId = null; clearHighlight(); applyXray(); refreshAll();
+};
+
+/* ------------------------------------------------------------------ edit mode: pick points on the model */
+const pickEl = document.getElementById('pick');
+document.getElementById('btnEdit').onclick = () => {
+  editMode = !editMode; document.body.classList.toggle('edit', editMode);
+  document.getElementById('btnEdit').textContent = editMode ? '✔ Done editing' : '✎ Edit / place sensors';
+  if (!editMode) { pickEl.style.display = 'none'; lastPick = null; pickPreview.visible = false; }
+  renderList();
+};
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+const pickPreview = new THREE.Mesh(unitSphere, new THREE.MeshBasicMaterial({ color: 0x2ec4b6 })); pickPreview.visible = false; scene.add(pickPreview);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || !modelRoot) return;
+  if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  const id = pinAt(e);                                   // clicking a visible 3D pin selects that sensor
+  if (id) { selectSensor(id); return; }
+  if (!editMode) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObject(modelRoot, true).find(h => h.object.isMesh);
+  if (!hit) return;
+  const root = hit.object.userData.partRoot, n = worldNormal(hit);
+  lastPick = { point: hit.point.clone(), normal: n, part: root ? clean(origName(root)) : '', assembly: assemblyOf(root) };
+  pickPreview.position.copy(hit.point).addScaledVector(n, modelDiag * 0.002); pickPreview.visible = true;
+  clearHighlight(); if (root) highlightPart(root);
+  showPick();
+});
+function showPick(){
+  const p = lastPick, sel = sensors.find(s => s.id === selectedId);
+  pickEl.style.display = 'block';
+  pickEl.innerHTML = `<h4>Picked location</h4><div class="kv"><span>Part no.</span><b>${p.part || '—'}</b><span>Assembly</span><b>${p.assembly || '—'}</b><span>Position</span><b>${fmt(p.point.toArray())}</b></div>
+    <div class="btns">${sel ? `<button class="primary" id="pkMove">Move “${sel.name.replace(/</g,'&lt;')}” here</button>` : ''}<button id="pkNew">＋ New sensor here</button></div>`;
+  const mv = document.getElementById('pkMove');
+  if (mv) mv.onclick = () => { sel.position = p.point.toArray().map(v => +v.toFixed(4)); sel.normal = p.normal.toArray().map(v => +v.toFixed(4)); pickPreview.visible = false; sel.part = p.part ? p.part + '.PRT' : undefined; persist(); pickEl.style.display = 'none'; refreshAll(); selectSensor(sel.id, { fly: false }); };
+  document.getElementById('pkNew').onclick = () => openDialog(null);
+}
+
+/* ------------------------------------------------------------------ add / edit dialog */
+const dlg = document.getElementById('dlg'); let editing = null;
+const fType = document.getElementById('fType'); TYPES.forEach(t => fType.add(new Option(t, t)));
+function openDialog(s){
+  editing = s;
+  document.getElementById('dlgTitle').textContent = s ? 'Edit sensor' : 'New sensor at picked location';
+  document.getElementById('fName').value = s?.name || ''; document.getElementById('fTag').value = s?.tag || '';
+  fType.value = s?.type || 'other'; document.getElementById('fUnit').value = s?.unit || ''; document.getElementById('fDesc').value = s?.description || '';
+  dlg.showModal();
+}
+document.getElementById('dlgCancel').onclick = () => dlg.close();
+document.getElementById('dlgOk').onclick = () => {
+  const name = document.getElementById('fName').value.trim(); if (!name) return;
+  const data = { name, tag: document.getElementById('fTag').value.trim(), type: fType.value, unit: document.getElementById('fUnit').value.trim(), description: document.getElementById('fDesc').value.trim() };
+  if (editing) Object.assign(editing, data);
+  else {
+    const n = sensors.length + 1; let id = 'S-' + String(100 + n); while (sensors.some(x => x.id === id)) id += '_';
+    sensors.push({ id, ...data, status: 'normal', part: lastPick?.part ? lastPick.part + '.PRT' : undefined, position: lastPick.point.toArray().map(v => +v.toFixed(4)), normal: lastPick.normal.toArray().map(v => +v.toFixed(4)) });
+    editing = sensors[sensors.length - 1];
+    pickEl.style.display = 'none'; pickPreview.visible = false;
+  }
+  persist(); dlg.close(); refreshAll(); selectSensor(editing.id, { fly: false });
+};
+
+/* ------------------------------------------------------------------ UI wiring */
+document.getElementById('peso').onchange = e => setPesoVisible(e.target.checked);
+document.getElementById('xray').onchange = () => { applyXray(); checkOcclusion(); };
+document.getElementById('ghost').oninput = applyXray;
+document.getElementById('btnBest').onclick = () => selectedId ? bestViewFor(selectedId) : toast('Select a sensor first.');
+document.getElementById('btnHome').onclick = goHome;
+document.getElementById('btnClear').onclick = clearSelection;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.open) clearSelection(); });
+
+/* ------------------------------------------------------------------ render loop */
+renderer.setAnimationLoop(now => {
+  stepFly(now); controls.update();
+  if (pickPreview.visible) pickPreview.scale.setScalar(Math.max(minPinSize(), camera.position.distanceTo(pickPreview.position) * 0.0055) * (1 + 0.2 * Math.sin(now / 200)));
+  renderer.render(scene, camera); updateMarkers(now);
+});
+
+/* ------------------------------------------------------------------ boot */
+try {
+  await loadSensors();
+  renderChips(); renderList();
+  const gltf = await loadModel();
+  prepareModel(gltf);
+  buildRayIndex(); sensors.forEach(snapMount); buildMarkers(); persist();
+  document.getElementById('loading').style.display = 'none';
+  window.__app = { sensors, selectSensor, camera, controls, findClearView, get occluded(){ return occluded; } };
+} catch (e) {
+  console.error(e);
+  errEl.textContent = 'Could not load the app data.\n' + (e && e.message ? e.message : e) +
+    '\n\nMake sure you opened it through a local web server (see README), not by double-clicking index.html.';
+}
+</script>
+</body>
+</html>
