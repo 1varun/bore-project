@@ -3,6 +3,8 @@ import socketserver
 import os
 import functools
 
+import utils.transport
+import utils.session
 PORT = 8080
 DIRECTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend")
 
